@@ -13,6 +13,7 @@ exports.create = (req, res) => {
         equipo_local: req.body.equipo_local,
         fecha_partido: req.body.fecha_partido,
         hora_inicio: req.body.hora_inicio,
+        tipo_partido: req.body.tipo_partido,
         estadio: req.body.estadio,
         estado: req.body.estado,
         

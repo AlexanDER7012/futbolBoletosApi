@@ -1,6 +1,9 @@
 const db = require("../models");
-const DetalleVenta = db.detalleVentas;  
+const DetalleVenta = db.detalleVentas; 
+const Venta = db.ventas;  
+const Partido = db.partidos; 
 const Op = db.Sequelize.Op;
+const pdfEmail = require("../services/detalleVenta.service");
 
 exports.create = (req, res) => {
     if (!req.body.id_venta||!req.body.id_localidad) {
@@ -17,8 +20,44 @@ exports.create = (req, res) => {
         
     }
     DetalleVenta.create(detalles)
-        .then(data => {
-            res.send(data);
+       .then(id => {
+           Partido.findByPk(id.id_partido)
+            .then(infPartido=> {
+            pdfEmail.createPdf(infPartido)
+            .then(pdfDatos => {
+                Venta.findByPk(id.id_venta)
+                .then(datosVenta => {
+                pdfEmail.enviarCorreo(datosVenta,pdfDatos)
+                .then(() => {
+                res.send({
+                message: "detalle creada, PDF guardado y correo enviado!",
+                data: id,
+              });
+            }) 
+                .catch(err => {
+                  res.status(500).send({
+                    message: "detalle de venta creada pero error al enviar correo: " + err.message,
+                  });
+                });
+
+                })
+                .catch(err => {
+            res.status(500).send({
+                message: err.message || "Hubo un error al encontrar datos de Venta."
+            });
+        });
+            })
+            .catch(err => {
+            res.status(500).send({
+                message: err.message || "Hubo un error al encontrar el pdf."
+            });
+        });
+            })
+            .catch(err => {
+            res.status(500).send({
+                message: err.message || "Hubo un error al encontrar el partido."
+            });
+        });
         })
         .catch(err => {
             res.status(500).send({

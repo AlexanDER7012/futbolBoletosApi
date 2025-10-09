@@ -21,6 +21,10 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.STRING,
             allowNull: false
         },
+          tipo_partido: {
+            type: Sequelize.STRING,
+            allowNull: false
+        },
         estadio: {
             type: Sequelize.STRING,
             allowNull: false

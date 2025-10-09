@@ -1,7 +1,7 @@
 module.exports = {
-  HOST: "ep-snowy-mud-ads4jtqw-pooler.c-2.us-east-1.aws.neon.tech",
+  HOST: "ep-long-meadow-ad9zim6z-pooler.c-2.us-east-1.aws.neon.tech",
   USER: "neondb_owner",
-  PASSWORD: "npg_drUBL8w6yMtN",
+  PASSWORD: "npg_DBJV7M3iKZmj",
   DB: "neondb",
   dialect: "postgres",
   pool: {

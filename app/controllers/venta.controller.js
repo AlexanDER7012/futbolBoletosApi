@@ -1,7 +1,7 @@
 const db = require("../models");
 const Venta = db.ventas;  
 const Op = db.Sequelize.Op;
-const email = require("../services/venta.service");
+
 
 exports.create = (req, res) => {
     if (!req.body.id_usuario) {
@@ -17,19 +17,8 @@ exports.create = (req, res) => {
         total_venta: req.body.total_venta
     }
     Venta.create(venta)
-        .then(informacion => {
-           email.enviarCorreo(informacion)
-           .then(()=> {
-            res.send({
-                message: "Correo enviado correctamente",
-                data: informacion,
-            });
-           })
-           .catch(err =>{
-            res.status(500).send({
-                 message: "Venta creada pero error al enviar correo: " + err.message,
-            });
-           });
+        .then(data => {
+            res.send(data);
         })
         .catch(err => {
             res.status(500).send({
