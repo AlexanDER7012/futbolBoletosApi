@@ -8,6 +8,8 @@ module.exports = app => {
     
     router.get("/:id", usuario.findOne);
 
+    router.get("/nombre/:nombre_usuario", usuario.findByNombreUsuario);
+
     router.put("/update/:id", usuario.update);
 
     router.delete("/delete/:id", usuario.delete);

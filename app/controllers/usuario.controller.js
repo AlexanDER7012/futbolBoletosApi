@@ -60,6 +60,22 @@ exports.findOne = (req, res) => {
         });
 };
 
+exports.findByNombreUsuario = (req, res) => {
+    const nombre_usuario = req.params.nombre_usuario;
+
+    var condition = nombre_usuario ? { nombre_usuario: nombre_usuario } : null;
+
+    Usuario.findOne({ where: condition  })
+        .then(data => {
+            res.send(data);
+        })
+        .catch(err => {
+            res.status(500).send({
+                message: "Error al buscar el Usuario con nombre_usuario=" + nombre_usuario
+            });
+        });
+};
+
 exports.update = (req, res) => {
     const id = req.params.id;
 
