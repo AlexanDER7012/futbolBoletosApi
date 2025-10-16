@@ -12,7 +12,8 @@ exports.create = (req, res) => {
         nombre_usuario: req.body.nombre_usuario,
         contrasena_hash: req.body.contrasena_hash,
         nombre_completo: req.body.nombre_completo,
-        rol: req.body.rol
+        rol: req.body.rol,
+        estado: req.body.estado,
         
     }
     Usuario.create(usuario)

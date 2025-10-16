@@ -25,7 +25,11 @@ module.exports = (sequelize, Sequelize) => {
         fecha_creacion: {
             type: Sequelize.DATE,
             defaultValue: Sequelize.NOW
-        }
+        },
+        estado: {
+            type: Sequelize.BOOLEAN,
+            allowNull: false
+        },
     });
 
     return Usuario;

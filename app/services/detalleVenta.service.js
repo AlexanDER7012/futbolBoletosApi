@@ -19,14 +19,24 @@ function createPdf(partido) {
       fs.mkdirSync("./boletos_pdfs");
     }
 //***********************************************************************
-page.drawRectangle({
+//page.drawRectangle({
+//    x:0,
+//    y:0,
+//    width,
+//    height,
+//    color: rgb(0, 0, 0),
+//});
+//***********************************************************************
+ const fondo = `imagenes/fondo.png`;
+ const fondoE = fs.readFileSync(fondo);
+  const fondoImagen = await pdfDoc.embedPng(fondoE);
+    page.drawImage(fondoImagen,{
     x:0,
     y:0,
     width,
     height,
-    color: rgb(0, 0, 0),
+
 });
-//***********************************************************************
   const text = 'Confirmación de compra';
   const fontSize = 18;
   const textWidth = timesRomanFont.widthOfTextAtSize(text, fontSize);
@@ -94,15 +104,15 @@ page.drawRectangle({
 //***********************************************************************
   
 const ruta = `imagenes/${partido.equipo_local}.png`;
-  const ruta1 = `imagenes/versus.png`;
+ // const ruta1 = `imagenes/versus.png`;
   const ruta2 = `imagenes/${partido.equipo_visitante}.png`;
   
    const leer1 = fs.readFileSync(ruta);
-  const leer2 = fs.readFileSync(ruta1);
+  //const leer2 = fs.readFileSync(ruta1);
   const leer3 = fs.readFileSync(ruta2);
 
   const img1 = await pdfDoc.embedPng(leer1);
-  const img2 = await pdfDoc.embedPng(leer2);
+ // const img2 = await pdfDoc.embedPng(leer2);
   const img3 = await pdfDoc.embedPng(leer3);
   
 
@@ -115,12 +125,12 @@ const ruta = `imagenes/${partido.equipo_local}.png`;
 
 });
 //***********************************************************************
-  page.drawImage(img2,{
-    x:x+45,
-    y:550,
-    width:100,
-    height:100,
-});
+  //page.drawImage(img2,{
+   // x:x+45,
+   // y:550,
+  //  width:100,
+  //  height:100,
+//});
 //***********************************************************************
   page.drawImage(img3,{
     x:x+150,
@@ -134,11 +144,47 @@ page.drawRectangle({
   y: 20,             
   width: width - 40, 
   height: height - 40,
-  borderColor: rgb(1, 1, 1), 
+  borderColor: rgb(0.8, 0.8, 0.8),  
   borderWidth: 2,           
 });
 
 //***********************************************************************
+page.drawRectangle({
+  x: 20,             
+  y: 20,             
+  width: 555, 
+  height: 500,
+  borderColor: rgb(1, 1, 1),     
+  borderWidth: 2,      
+});
+
+//***************************local********************************************
+page.drawLine({
+  start: { x: x - 108, y: 540 },
+  end: { x: x + 42, y: 540 },
+  color: rgb(0, 0, 1), 
+  thickness: 3, 
+});
+
+//***************************visitante*******************************************
+page.drawLine({
+  start: { x: 357, y: 540 },
+  end: { x: 508, y: 540 },
+  color: rgb(0, 1, 0), 
+  thickness: 3, 
+});
+//***********************************************************************
+ const text5 = 'Boletos';
+  page.drawText(text5, {
+    x: x+65,
+    y: 490,
+    size: fontSize,
+    font: timesRomanFont,
+    color: rgb(1, 1, 1),
+});
+//***********************************************************************
+
+
   const pdfBytes = await pdfDoc.save();
 
   fs.writeFileSync(pdfPath, pdfBytes);
