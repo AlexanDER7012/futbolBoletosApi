@@ -16,6 +16,7 @@ exports.create = (req, res) => {
         tipo_partido: req.body.tipo_partido,
         estadio: req.body.estadio,
         estado: req.body.estado,
+        categoria: req.body.categoria,
         
     }
     Partido.create(partido)

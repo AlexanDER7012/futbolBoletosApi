@@ -32,7 +32,11 @@ module.exports = (sequelize, Sequelize) => {
         estado: {
             type: Sequelize.STRING,
             allowNull: false
-        }
+        },
+        categoria: {
+            type: Sequelize.STRING,
+            allowNull: false,
+        },
     });
 
     return Partido;

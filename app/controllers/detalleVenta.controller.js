@@ -17,17 +17,18 @@ exports.create = (req, res) => {
         id_partido: req.body.id_partido,
         cantidad: req.body.cantidad,
         precio_unitario: req.body.precio_unitario,
+        descuento: req.body.descuento,
         
     }
     DetalleVenta.create(detalles)
        .then(id => {
            Partido.findByPk(id.id_partido)
             .then(infPartido=> {
-            pdfEmail.createPdf(infPartido)
-            .then(pdfDatos => {
                 Venta.findByPk(id.id_venta)
                 .then(datosVenta => {
-                pdfEmail.enviarCorreo(datosVenta,pdfDatos)
+            pdfEmail.createPdf(infPartido,id,datosVenta)
+            .then(pdfDatos => {
+                pdfEmail.enviarCorreo(id,datosVenta,pdfDatos)
                 .then(() => {
                 res.send({
                 message: "detalle creada, PDF guardado y correo enviado!",
@@ -41,17 +42,17 @@ exports.create = (req, res) => {
                 });
 
                 })
-                .catch(err => {
-            res.status(500).send({
-                message: err.message || "Hubo un error al encontrar datos de Venta."
-            });
-        });
-            })
             .catch(err => {
             res.status(500).send({
                 message: err.message || "Hubo un error al encontrar el pdf."
             });
         });
+            })
+            .catch(err => {
+                    res.status(500).send({
+                        message: err.message || "Hubo un error al encontrar los datos de la Venta.",
+                    });
+                });
             })
             .catch(err => {
             res.status(500).send({

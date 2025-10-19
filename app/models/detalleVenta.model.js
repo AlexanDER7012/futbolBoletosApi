@@ -36,7 +36,15 @@ module.exports = (sequelize, Sequelize) => {
         precio_unitario: {
             type: Sequelize.DECIMAL(10, 2),
             allowNull: false
-        }
+        },
+        descuento: {
+            type: Sequelize.DECIMAL(10, 2),
+            allowNull: false
+        },
+
+
+        
+
     });
 
     return DetalleVenta;
