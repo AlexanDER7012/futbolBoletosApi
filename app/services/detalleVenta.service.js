@@ -234,7 +234,7 @@ page.drawText(`BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/
         subject:"venta creada exitosamente",
         text: `Hola ${informacion.nombre_comprador}, visualiza este gmail para información general del partido.
 
-        LINK A BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/boletos_${partido.id_partido}_${informacion.id_venta}.pdf`,
+        LINK A BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/boletos_venta.pdf`,
         attachments:[
           {
             filename:`informacion_Para_${informacion.nombre_comprador}.pdf`,
