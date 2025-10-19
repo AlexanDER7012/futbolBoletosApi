@@ -82,7 +82,7 @@ const text2 = `${venta.nombre_comprador}`;
         color: rgb(1, 1, 1),
       });
   }
-  const pdfPath = `./boletos_pdfs/boletos_${partido.id_partido}_${venta.id_venta}.pdf`;
+  const pdfPath = `./boletos_pdfs/boletos_venta.pdf`;
   if (!fs.existsSync("./boletos_pdfs")) {
     fs.mkdirSync("./boletos_pdfs");
   }

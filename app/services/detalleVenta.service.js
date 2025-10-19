@@ -186,7 +186,7 @@
   });
   //***********************************************************************
 
-page.drawText(`BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/boletos_${partido.id_partido}_${venta.id_venta}.pdf`, {
+page.drawText(`BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/boletos_venta.pdf`, {
   x: 50,
   y: 100,
   size: 12,
