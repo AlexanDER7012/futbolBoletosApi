@@ -231,7 +231,7 @@ page.drawText(`BOLETOS INCLUIDOS ABAJO`, {
       color: rgb(0, 0, 0),
     });
 
-    const urlBoleto = `https://futbolboletosapi.onrender.com/api/boletos/mostrar?detalleVentaId=${detallesDelaVenta.id}&ventaId=${venta.id}&localidadId=${localidadE.id}&partidoId=${partido.id}`;
+    const urlBoleto = `https://futbolboletosapi.onrender.com/api/boletos/mostrar?detalleVentaId=${detallesDelaVenta.id_detalle}&ventaId=${venta.id_venta}&localidadId=${localidadE.id_localidad}&partidoId=${partido.id_partido}`;
 
     const qrPng = await QRCode.toBuffer(urlBoleto);
     const qrImage = await pdfDoc.embedPng(qrPng);

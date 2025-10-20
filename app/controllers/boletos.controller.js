@@ -5,8 +5,9 @@ const Partido = db.partidos;
 const Localidad = db.localidades;
 
 exports.mostrarBoleto = (req, res) => {
-  
-const detalleVentaId = req.query.detalleVentaId;
+
+
+  const detalleVentaId = req.query.detalleVentaId;
   const ventaId = req.query.ventaId;
   const localidadId = req.query.localidadId;
   const partidoId = req.query.partidoId;
