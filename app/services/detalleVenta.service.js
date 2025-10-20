@@ -3,14 +3,9 @@
   const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
   const QRCode = require('qrcode');
   const fs = require('fs');
-  const pdfBoletos = require("./pdfBoletos.service");
 
-  function createPdf(partido, detallesDelaVenta,venta){
+  function createPdf(partido, detallesDelaVenta, venta, localidadE){
     return new Promise((resolve, reject) => {
-      pdfBoletos.createPdf(partido, detallesDelaVenta,venta)
-      .then(pdfBoleto => {
-
-      
 
     (async () => {
       try {
@@ -106,39 +101,29 @@
   //***********************************************************************
     
   const ruta = `imagenes/${partido.equipo_local}.png`;
-  // const ruta1 = `imagenes/versus.png`;
-    const ruta2 = `imagenes/${partido.equipo_visitante}.png`;
+  const ruta2 = `imagenes/${partido.equipo_visitante}.png`;
     
-    const leer1 = fs.readFileSync(ruta);
-    //const leer2 = fs.readFileSync(ruta1);
-    const leer3 = fs.readFileSync(ruta2);
+  const leer1 = fs.readFileSync(ruta);
+  const leer3 = fs.readFileSync(ruta2);
 
-    const img1 = await pdfDoc.embedPng(leer1);
-  // const img2 = await pdfDoc.embedPng(leer2);
-    const img3 = await pdfDoc.embedPng(leer3);
+  const img1 = await pdfDoc.embedPng(leer1);
+  const img3 = await pdfDoc.embedPng(leer3);
     
 
-    y1 = y1 - 2*espacio;
-    page.drawImage(img1,{
-      x:100,
-      y:550,
-      width:150,
-      height:100,
+  y1 = y1 - 2*espacio;
+  page.drawImage(img1,{
+    x:100,
+    y:550,
+    width:150,
+    height:100,
 
   });
   //***********************************************************************
-    //page.drawImage(img2,{
-    // x:x+45,
-    // y:550,
-    //  width:100,
-    //  height:100,
-  //});
-  //***********************************************************************
-    page.drawImage(img3,{
-      x:x+150,
-      y:550,
-      width:150,
-      height:100,
+  page.drawImage(img3,{
+    x:x+150,
+    y:550,
+    width:150,
+    height:100,
   });
   //***********************************************************************
   page.drawRectangle({
@@ -150,15 +135,6 @@
     borderWidth: 2,           
   });
 
-  //***********************************************************************
-  page.drawRectangle({
-    x: 20,             
-    y: 20,             
-    width: 555, 
-    height: 500,
-    borderColor: rgb(1, 1, 1),     
-    borderWidth: 2,      
-  });
 
   //***************************local********************************************
   page.drawLine({
@@ -175,28 +151,119 @@
     color: rgb(0, 1, 0), 
     thickness: 3, 
   });
-  //***********************************************************************
-  const text5 = 'Boletos';
-    page.drawText(text5, {
-      x: x+65,
-      y: 490,
-      size: fontSize,
-      font: timesRomanFont,
-      color: rgb(1, 1, 1),
-  });
-  //***********************************************************************
+  ///***********************************************************************
 
-page.drawText(`BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/boletos_venta.pdf`, {
+page.drawText(`Recomendaciones:`, {
+  x: 50,
+  y: 130,
+  size: 14,
+  font: timesRomanFont,
+  color: rgb(1, 1, 1),
+});
+
+page.drawText(`- Llegar con 30 min de anticipación`, {
+  x: 50,
+  y: 115,
+  size: 14,
+  font: timesRomanFont,
+  color: rgb(1, 1, 1),
+});
+
+page.drawText(`- Mantener el boleto visible`, {
   x: 50,
   y: 100,
-  size: 12,
+  size: 14,
   font: timesRomanFont,
-  color: rgb(0, 0, 1),
+  color: rgb(1, 1, 1),
+});
+
+page.drawText(`- No compartir el boleto`, {
+  x: 50,
+  y: 85,
+  size: 14,
+  font: timesRomanFont,
+  color: rgb(1, 1, 1),
+});
+
+//***********************************************************************
+page.drawText(`BOLETOS INCLUIDOS ABAJO`, {
+  x: 50,
+  y: 50,
+  size: 14,
+  font: timesRomanFont,
+  color: rgb(1, 1, 1),
 });
 
 
+//****************************entradas*******************************************
+
+  const fondoBoleto = `imagenes/ticket.png`;
+  const fondoEBoleto = fs.readFileSync(fondoBoleto);
+  const fondoImagenBoleto = await pdfDoc.embedPng(fondoEBoleto);
+
+  for (let i = 0; i<detallesDelaVenta.cantidad; i++){
+
+    const boletoPage = pdfDoc.addPage();
+    const { width: bw, height: bh } = boletoPage.getSize();
+
+    boletoPage.drawImage(fondoImagenBoleto,{
+      x:0,
+      y:0,
+      width:bw,
+      height:bh,
+    });
+
+    const textLocal = `${partido.equipo_local}`;
+    boletoPage.drawText(textLocal, {
+      x: 60,
+      y: 685,
+      size: 50,
+      font: timesRomanFont,
+      color: rgb(0, 0, 0),
+    });
+
+    const textVisitante = `${partido.equipo_visitante}`;
+    boletoPage.drawText(textVisitante, {
+      x: 300,
+      y: 465,
+      size: 50,
+      font: timesRomanFont,
+      color: rgb(0, 0, 0),
+    });
+
+    const urlBoleto = `https://futbolboletosapi.onrender.com/api/boletos/mostrar?detalleVentaId=${detallesDelaVenta.id}&ventaId=${venta.id}&localidadId=${localidadE.id}&partidoId=${partido.id}`;
+
+    const qrPng = await QRCode.toBuffer(urlBoleto);
+    const qrImage = await pdfDoc.embedPng(qrPng);
 
 
+    boletoPage.drawImage(qrImage, { 
+      x: 220, 
+      y: 50,
+      width: 150, 
+      height: 150 
+    });
+
+    const textNombre = `${venta.nombre_comprador}`;
+    boletoPage.drawText(textNombre, {
+      x: 10,
+      y: 10,
+      size: 18,
+      font: timesRomanFont,
+      color: rgb(1, 1, 1),
+    });
+
+    const textBoleto = `Boleto #${i+1}`;
+    boletoPage.drawText(textBoleto, {
+      x: 460,
+      y: 10,
+      size: 18,
+      font: timesRomanFont,
+      color: rgb(1, 1, 1),
+    });
+  }
+
+//***********************************************************************
 
     const pdfBytes = await pdfDoc.save();
 
@@ -207,15 +274,12 @@ page.drawText(`BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/
           reject(error);
         }
       })();
-    })
-    .catch(err => { reject(err)});
     });
   }
 
-
-
-
-
+  module.exports = {
+    createPdf,
+  };
 
 
   function enviarCorreo(partido, informacion, pdfDatos){
@@ -232,9 +296,7 @@ page.drawText(`BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/
         from:process.env.EMAIL_USER,
         to: informacion.correo_comprador,
         subject:"venta creada exitosamente",
-        text: `Hola ${informacion.nombre_comprador}, visualiza este gmail para información general del partido.
-
-        LINK A BOLETOS: https://futbolboletosapi.onrender.com/api/pdf/descargar/boletos_venta.pdf`,
+        text: `Hola ${informacion.nombre_comprador}, visualiza este gmail para información general del partido`,
         attachments:[
           {
             filename:`informacion_Para_${informacion.nombre_comprador}.pdf`,

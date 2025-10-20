@@ -2,6 +2,7 @@ const db = require("../models");
 const DetalleVenta = db.detalleVentas; 
 const Venta = db.ventas;  
 const Partido = db.partidos; 
+const Localidad = db.localidades;
 const Op = db.Sequelize.Op;
 const pdfEmail = require("../services/detalleVenta.service");
 
@@ -22,11 +23,13 @@ exports.create = (req, res) => {
     }
     DetalleVenta.create(detalles)
        .then(id => {
+        Localidad.findByPk(id.id_localidad)
+        .then(localidadE=> {
            Partido.findByPk(id.id_partido)
             .then(infPartido=> {
                 Venta.findByPk(id.id_venta)
                 .then(datosVenta => {
-            pdfEmail.createPdf(infPartido,id,datosVenta)
+            pdfEmail.createPdf(infPartido,id,datosVenta,localidadE)
             .then(pdfDatos => {
                 pdfEmail.enviarCorreo(id,datosVenta,pdfDatos)
                 .then(() => {
@@ -60,6 +63,12 @@ exports.create = (req, res) => {
             });
         });
         })
+        .catch(err => {
+                    res.status(500).send({
+                        message: err.message || "Hubo un error al encontrar los datos de localidad.",
+                    });
+                });
+            })
         .catch(err => {
             res.status(500).send({
                 message: err.message || "Hubo un error al crear el DetalleVenta."

@@ -28,7 +28,7 @@ require("./app/routes/localidad.routes")(app);
 require("./app/routes/inventario.routes")(app);
 require("./app/routes/venta.routes")(app);
 require("./app/routes/detalleVentas.routes")(app);
-require('./app/routes/pdf.routes')(app);
+require('./app/routes/boletos.routes')(app);
 
 const PORT = process.env.PORT || 8081;
 app.listen(PORT, () => {
