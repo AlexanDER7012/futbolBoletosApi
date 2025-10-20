@@ -26,7 +26,8 @@ exports.mostrarBoleto = (req, res) => {
       correo: venta.correo_comprador,
       localidad: localidad.nombre,
       fecha: partido.fecha_partido,
-      hora: partido.hora_inicio
+      hora: partido.hora_inicio,
+      CompraRelizada: venta.fecha_venta
 
       });
         })
