@@ -8,7 +8,6 @@ module.exports = (sequelize, Sequelize) => {
         nombre: {
             type: Sequelize.STRING,
             allowNull: false,
-            unique: true
         },
         precio: {
             type: Sequelize.DECIMAL(10,2),
