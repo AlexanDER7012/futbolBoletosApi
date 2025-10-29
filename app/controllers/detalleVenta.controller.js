@@ -56,17 +56,17 @@ exports.create = (req, res) => {
                 data: nuevoDetalle,
             });
 
-            // PDF + correo en background
-            console.log("Iniciando generación de PDF y envío de correo..."); // <- Log 5
+            // PDF + correo en background usando SendGrid
+            console.log("Iniciando generación de PDF y envío de correo con SendGrid..."); // <- Log 5
             pdfEmail.createPdf(partido, detalleCompleto, venta, localidad)
             .then(pdfDatos => {
                 console.log("PDF generado en path:", pdfDatos); // <- Log 6
-                return pdfEmail.enviarCorreo(detalleCompleto, venta, pdfDatos);
+                return pdfEmail.enviarCorreoSendGrid(venta, pdfDatos);
             })
             .then(info => {
-                console.log("Correo enviado correctamente:", info); // <- Log 7
+                console.log("Correo enviado correctamente con SendGrid:", info); // <- Log 7
             })
-            .catch(err => console.error("Error al generar PDF o enviar correo:", err)); // <- Log 8
+            .catch(err => console.error("Error al generar PDF o enviar correo con SendGrid:", err)); // <- Log 8
         }) 
         .catch(err => console.error("Error al buscar detalle para PDF/correo:", err)); // <- Log 9
     })
@@ -77,6 +77,7 @@ exports.create = (req, res) => {
         });
     });
 };
+
 
 
 

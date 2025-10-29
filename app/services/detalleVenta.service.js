@@ -4,6 +4,7 @@
   const QRCode = require('qrcode');
   const fs = require('fs');
   const path = require("path");
+  const sgMail = require("@sendgrid/mail");
   function createPdf(partido, detallesDelaVenta, venta, localidadE){
     return new Promise((resolve, reject) => {
 
@@ -282,38 +283,27 @@ page.drawText(`BOLETOS INCLUIDOS ABAJO`, {
     });
   }
 
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
-
-  function enviarCorreo(partido, informacion, pdfDatos){
-    return new Promise((resolve, reject) => {
-      const transporter = nodemailer.createTransport({
-        service:"gmail",
-        auth:{
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS, 
-        },
-      });
-
-      const mailOptions = {
-        from:process.env.EMAIL_USER,
-        to: informacion.correo_comprador,
-        subject:"venta creada exitosamente",
-        text: `Hola ${informacion.nombre_comprador}, visualiza este gmail para información general del partido`,
-        attachments:[
-          {
-            filename:`informacion_Para_${informacion.nombre_comprador}.pdf`,
-            path: pdfDatos, 
-          },
-        ],
-      };
-
-      transporter.sendMail(mailOptions)
-        .then(info => resolve(info))
-        .catch(err => reject(err));
-    });
-  }
+  function enviarCorreoSendGrid(informacion, pdfPath) {
+  const msg = {
+    to: informacion.correo_comprador,
+    from: "partidoprueba21@gmail.com",
+    subject: "Venta creada exitosamente",
+    text: `Hola ${informacion.nombre_comprador}, visualiza este PDF para información del partido`,
+    attachments: [
+      {
+        content: fs.readFileSync(pdfPath).toString("base64"),
+        filename: `boleto_${informacion.id_venta}.pdf`,
+        type: "application/pdf",
+        disposition: "attachment",
+      },
+    ],
+  };
+   return sgMail.send(msg);
+}
 
   module.exports = {
     createPdf,
-    enviarCorreo,
+    enviarCorreoSendGrid,
   };
