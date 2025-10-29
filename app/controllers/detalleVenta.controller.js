@@ -22,20 +22,30 @@ exports.create = (req, res) => {
         
     }
     DetalleVenta.create(detalles)
-       .then(id => {
-        Localidad.findByPk(id.id_localidad)
-        .then(localidadE=> {
-           Partido.findByPk(id.id_partido)
-            .then(infPartido=> {
-                Venta.findByPk(id.id_venta)
-                .then(datosVenta => {
-            pdfEmail.createPdf(infPartido,id,datosVenta,localidadE)
+    .then((nuevoDetalle) => {
+      return DetalleVenta.findByPk(nuevoDetalle.id_detalle, {
+        include:[
+        { model: db.ventas, as: "venta" },
+        { model: db.partidos, as: "partido" },
+        { model: db.localidades, as: "localidad" },
+        ],
+      });
+    })
+    .then((detalleCompleto) => {
+      if (!detalleCompleto) {
+        res.status(404).send({ message: "Detalle no encontrado" });
+        return;
+      }
+      const partido = detalleCompleto.partido;
+      const venta = detalleCompleto.venta;
+      const localidad = detalleCompleto.localidad;
+            pdfEmail.createPdf(partido,detalleCompleto,venta,localidad)
             .then(pdfDatos => {
-                pdfEmail.enviarCorreo(id,datosVenta,pdfDatos)
+                pdfEmail.enviarCorreo(detalleCompleto,venta,pdfDatos)
                 .then(() => {
                 res.send({
                 message: "detalle creada, PDF guardado y correo enviado!",
-                data: id,
+                data: detalleCompleto,
               });
             }) 
                 .catch(err => {
@@ -50,24 +60,6 @@ exports.create = (req, res) => {
                 message: err.message || "Hubo un error al encontrar el pdf."
             });
         });
-            })
-            .catch(err => {
-                    res.status(500).send({
-                        message: err.message || "Hubo un error al encontrar los datos de la Venta.",
-                    });
-                });
-            })
-            .catch(err => {
-            res.status(500).send({
-                message: err.message || "Hubo un error al encontrar el partido."
-            });
-        });
-        })
-        .catch(err => {
-                    res.status(500).send({
-                        message: err.message || "Hubo un error al encontrar los datos de localidad.",
-                    });
-                });
             })
         .catch(err => {
             res.status(500).send({

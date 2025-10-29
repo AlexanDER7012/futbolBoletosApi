@@ -50,12 +50,12 @@ Localidad.hasMany(InventarioBoleto,{ foreignKey: "id_localidad" });
 InventarioBoleto.belongsTo(Localidad,{ foreignKey: "id_localidad" });
 
 Venta.hasMany(DetalleVenta,{ foreignKey: "id_venta" });
-DetalleVenta.belongsTo(Venta,{ foreignKey: "id_venta" });
+DetalleVenta.belongsTo(Venta,{ foreignKey: "id_venta", as: "venta" });
 
 Localidad.hasMany(DetalleVenta,{ foreignKey: "id_localidad" });
-DetalleVenta.belongsTo(Localidad,{ foreignKey: "id_localidad" });
+DetalleVenta.belongsTo(Localidad,{ foreignKey: "id_localidad", as: "localidad" });
 
 Partido.hasMany(DetalleVenta,{ foreignKey: "id_partido" });
-DetalleVenta.belongsTo(Partido,{ foreignKey: "id_partido" });
+DetalleVenta.belongsTo(Partido,{ foreignKey: "id_partido", as: "partido" });
 
 module.exports = db;
