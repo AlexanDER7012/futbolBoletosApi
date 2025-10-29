@@ -23,13 +23,16 @@ exports.create = (req, res) => {
     }
     DetalleVenta.create(detalles)
     .then((nuevoDetalle) => {
-      return DetalleVenta.findByPk(nuevoDetalle.id_detalle, {
+        res.send({
+                message: "Detalle creado correctamente. PDF y correo se procesan en segundo plano",
+                data: nuevoDetalle,
+            });
+    DetalleVenta.findByPk(nuevoDetalle.id_detalle, {
         include:[
         { model: db.ventas, as: "venta" },
         { model: db.partidos, as: "partido" },
         { model: db.localidades, as: "localidad" },
         ],
-      });
     })
     .then((detalleCompleto) => {
       if (!detalleCompleto) {
@@ -40,27 +43,11 @@ exports.create = (req, res) => {
       const venta = detalleCompleto.venta;
       const localidad = detalleCompleto.localidad;
             pdfEmail.createPdf(partido,detalleCompleto,venta,localidad)
-            .then(pdfDatos => {
-                pdfEmail.enviarCorreo(detalleCompleto,venta,pdfDatos)
-                .then(() => {
-                res.send({
-                message: "detalle creada, PDF guardado y correo enviado!",
-                data: detalleCompleto,
-              });
+            .then(pdfDatos => pdfEmail.enviarCorreo(detalleCompleto,venta,pdfDatos))
+                .catch(err => console.error("Error al generar PDF o enviar correo:", err));
             }) 
-                .catch(err => {
-                  res.status(500).send({
-                    message: "detalle de venta creada pero error al enviar correo: " + err.message,
-                  });
-                });
-
-                })
-            .catch(err => {
-            res.status(500).send({
-                message: err.message || "Hubo un error al encontrar el pdf."
-            });
-        });
-            })
+                .catch(err => console.error("Error al buscar detalle para PDF/correo:", err));
+        })
         .catch(err => {
             res.status(500).send({
                 message: err.message || "Hubo un error al crear el DetalleVenta."
