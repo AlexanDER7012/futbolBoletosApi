@@ -3,7 +3,7 @@
   const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
   const QRCode = require('qrcode');
   const fs = require('fs');
-
+  const path = require("path");
   function createPdf(partido, detallesDelaVenta, venta, localidadE){
     return new Promise((resolve, reject) => {
 
@@ -14,7 +14,12 @@
     
     const page = pdfDoc.addPage();
     const { width, height } = page.getSize();
-    const pdfPath = `./boletos_pdfs/boleto_${partido.id_partido}.pdf`;
+
+    const pdfDir = path.join(__dirname, "boletos_pdfs"); 
+        if (!fs.existsSync(pdfDir)) {
+          fs.mkdirSync(pdfDir,{ recursive: true });
+        }
+        const pdfPath = path.join(pdfDir, `boleto_${partido.id_partido}.pdf`);
   //***********************************************************************
   //page.drawRectangle({
   //    x:0,
@@ -277,9 +282,6 @@ page.drawText(`BOLETOS INCLUIDOS ABAJO`, {
     });
   }
 
-  module.exports = {
-    createPdf,
-  };
 
 
   function enviarCorreo(partido, informacion, pdfDatos){
