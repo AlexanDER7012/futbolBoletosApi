@@ -7,53 +7,77 @@ const Op = db.Sequelize.Op;
 const pdfEmail = require("../services/detalleVenta.service");
 
 exports.create = (req, res) => {
-    if (!req.body.id_venta||!req.body.id_localidad) {
+    if (!req.body.id_venta || !req.body.id_localidad) {
+        console.log("Validación fallida: campos incompletos"); // <- Log 1
         res.status(400).send({ message: "Todos los campos deben estar llenos!" });
         return;
     }
 
-     const detalles = {
+    const detalles = {
         id_venta: req.body.id_venta,
         id_localidad: req.body.id_localidad,
         id_partido: req.body.id_partido,
         cantidad: req.body.cantidad,
         precio_unitario: req.body.precio_unitario,
         descuento: req.body.descuento,
-        
     }
+
     DetalleVenta.create(detalles)
     .then((nuevoDetalle) => {
-        res.send({
+        console.log("Detalle creado en DB:", nuevoDetalle.id_detalle); // <- Log 2
+
+        return DetalleVenta.findByPk(nuevoDetalle.id_detalle, {
+            include:[
+                { model: db.ventas, as: "venta" },
+                { model: db.partidos, as: "partido" },
+                { model: db.localidades, as: "localidad" },
+            ],
+        })
+        .then((detalleCompleto) => {
+            if (!detalleCompleto) {
+                console.error("Detalle no encontrado al hacer include"); // <- Log 3
+                res.status(404).send({ message: "Detalle no encontrado" });
+                return;
+            }
+
+            const partido = detalleCompleto.partido;
+            const venta = detalleCompleto.venta;
+            const localidad = detalleCompleto.localidad;
+
+            console.log("Detalle completo cargado:", { // <- Log 4
+                detalleId: detalleCompleto.id_detalle,
+                ventaId: venta.id_venta,
+                partidoId: partido.id_partido,
+                localidadId: localidad.id_localidad
+            });
+
+            res.send({
                 message: "Detalle creado correctamente. PDF y correo se procesan en segundo plano",
                 data: nuevoDetalle,
             });
-    DetalleVenta.findByPk(nuevoDetalle.id_detalle, {
-        include:[
-        { model: db.ventas, as: "venta" },
-        { model: db.partidos, as: "partido" },
-        { model: db.localidades, as: "localidad" },
-        ],
+
+            // PDF + correo en background
+            console.log("Iniciando generación de PDF y envío de correo..."); // <- Log 5
+            pdfEmail.createPdf(partido, detalleCompleto, venta, localidad)
+            .then(pdfDatos => {
+                console.log("PDF generado en path:", pdfDatos); // <- Log 6
+                return pdfEmail.enviarCorreo(detalleCompleto, venta, pdfDatos);
+            })
+            .then(info => {
+                console.log("Correo enviado correctamente:", info); // <- Log 7
+            })
+            .catch(err => console.error("Error al generar PDF o enviar correo:", err)); // <- Log 8
+        }) 
+        .catch(err => console.error("Error al buscar detalle para PDF/correo:", err)); // <- Log 9
     })
-    .then((detalleCompleto) => {
-      if (!detalleCompleto) {
-        res.status(404).send({ message: "Detalle no encontrado" });
-        return;
-      }
-      const partido = detalleCompleto.partido;
-      const venta = detalleCompleto.venta;
-      const localidad = detalleCompleto.localidad;
-            pdfEmail.createPdf(partido,detalleCompleto,venta,localidad)
-            .then(pdfDatos => pdfEmail.enviarCorreo(detalleCompleto,venta,pdfDatos))
-                .catch(err => console.error("Error al generar PDF o enviar correo:", err));
-            }) 
-                .catch(err => console.error("Error al buscar detalle para PDF/correo:", err));
-        })
-        .catch(err => {
-            res.status(500).send({
-                message: err.message || "Hubo un error al crear el DetalleVenta."
-            });
+    .catch(err => {
+        console.error("Error al crear DetalleVenta:", err); // <- Log 10
+        res.status(500).send({
+            message: err.message || "Hubo un error al crear el DetalleVenta."
         });
+    });
 };
+
 
 
 

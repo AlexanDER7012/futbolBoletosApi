@@ -1,3 +1,4 @@
 node_modules/
+boletos_pdfs/
 package-lock.json
 .env
